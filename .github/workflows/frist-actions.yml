@@ -1,0 +1,16 @@
+#This is workflow name 
+name: Frist Workflow
+# this is even triger step up which worflow_dispatch mean manual 
+on: workflow_dispatch 
+# then define the job that need to be run 
+jobs:
+  #this is job name which not reserver name for system you can defin the name that you want to 
+  fristjob-name:
+    # compute running env inlcude windows/linx/Mac etc 
+    runs-on: ubuntu-latest
+    #Step define what step you want to run 
+    steps:
+      - name: Print greeting
+        run: echo "Hello Testing !"
+      - name: Print Greeting
+        run: echo "Bye"
