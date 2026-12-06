@@ -1,5 +1,8 @@
 name: Deployment Exercise 2
 on: push
+defaults:
+  run:
+    working-directory: testwork
 jobs:
   lint:
     runs-on: ubuntu-latest
