@@ -1,10 +1,8 @@
 name: Output information 
-onn: workflow_dispatch
+on: workflow_dispatch
 jobs: 
   output:
     runs-on: ubuntu-latest
     steps:
       - name: Output GitHub Context
-        run: |
-          echo "${{ toJSON(github) }}"
-          echo "You can add more commands here to output specific information."
+        run: echo "${{ toJSON(github) }}"
