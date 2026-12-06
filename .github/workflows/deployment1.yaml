@@ -1,9 +1,12 @@
 name: Deployment Exercise 1
 on: push
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    working-directory: "testwork"
+    defaults:
+      run:
+        working-directory: "testwork"
     steps:
       - name: Get code
         uses: actions/checkout@v3
