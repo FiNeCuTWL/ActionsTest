@@ -1,0 +1,90 @@
+name: Deployment Exercise 2
+on: 
+  push:
+      branches:
+        - main
+defaults:
+  run:
+    working-directory: testwork
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps: 
+      - name: Get code
+        uses: actions/checkout@v3
+      - name: Catch dependencies
+        uses: actions/cache@v3
+        with:
+          #define the path to cache (from github runner's home directory)
+          path: ~/.npm
+          #using package-lock.json to generate a hash for the cache key, so that if the dependencies change, the cache will be invalidated and a new one will be created
+          key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps: 
+      - name: Get code
+        uses: actions/checkout@v3
+      - name: Install dependencies
+        run: npm ci
+      - name: Test code
+        run: npm run test
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    # Expose the filenames published by the step below.
+    outputs:
+      # Step.id.output.varname
+      js-filenames: ${{ steps.publish-js.outputs.Something }}
+    steps: 
+      - name: Get code
+        uses: actions/checkout@v3
+      - name: Catch dependencies
+        uses: actions/cache@v3
+        with:
+          #define the path to cache (from github runner's home directory)
+          path: ~/.npm
+          #using package-lock.json to generate a hash for the cache key, so that if the dependencies change, the cache will be invalidated and a new one will be created
+          key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Build code
+        run: npm run build
+      - name: Publish JS filenames
+        # Expose the filenames of all JS files in the dist/assets directory as a step output.
+        id: publish-js
+        # Collect all JS filenames into a single step output.
+        #or synax we can use '::set-output name=varname::value' but this is deprecated and we should use the new syntax
+        run: echo "Something=$(find dist/assets -type f -name '*.js' -printf '%f ')" >> "$GITHUB_OUTPUT"
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts
+          path: |
+            testwork/dist
+            testwork/package.json
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get build artifacts
+        #download the build artifacts from the previous job
+        uses: actions/download-artifact@v4
+        #we need provide the name of the artifact we want to download & need match the name we used in the upload-artifact step
+        with:
+          name: build-artifacts
+          path: testwork
+      - name: output the build artifacts
+        run: ls -R
+      - name: Output JS filenames
+        # Use needs to access the output of the build job.
+        env:
+          JS_FILENAMES: ${{ needs.build.outputs.js-filenames }}
+        run: |
+          echo "JS filenames: $JS_FILENAMES"
+      - name: Deploy code
+        run: echo "Deploying..."
