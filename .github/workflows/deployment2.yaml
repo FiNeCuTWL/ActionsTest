@@ -1,8 +1,7 @@
 name: Deployment Exercise 2
-on: push
-  push:
-    branches:
-      - main
+on: push:
+      branches:
+        - main
 defaults:
   run:
     working-directory: testwork
