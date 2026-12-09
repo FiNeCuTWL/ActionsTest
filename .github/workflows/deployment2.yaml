@@ -29,6 +29,10 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    # Expose the filenames published by the step below.
+    outputs:
+      # Step.id.output.varname
+      js-filenames: ${{ steps.publish-js.outputs.Something }}
     steps: 
       - name: Get code
         uses: actions/checkout@v3
@@ -36,6 +40,12 @@ jobs:
         run: npm ci
       - name: Build code
         run: npm run build
+      - name: Publish JS filenames
+        # Expose the filenames of all JS files in the dist/assets directory as a step output.
+        id: publish-js
+        # Collect all JS filenames into a single step output.
+        #or synax we can use '::set-output name=varname::value' but this is deprecated and we should use the new syntax
+        run: echo "Something=$(find dist/assets -type f -name '*.js' -printf '%f ')" >> "$GITHUB_OUTPUT"
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -56,5 +66,8 @@ jobs:
           path: testwork
       - name: output the build artifacts
         run: ls -R
+      - name: Output JS filenames
+      # useing need to access the output of the build job and print it to the console
+        run: echo "JS filenames: ${{ needs.build.outputs.js-filenames }}"
       - name: Deploy code
         run: echo "Deploying..."
