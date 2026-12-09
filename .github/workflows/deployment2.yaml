@@ -53,6 +53,7 @@ jobs:
         #we need provide the name of the artifact we want to download & need match the name we used in the upload-artifact step
         with:
           name: build-artifacts
+          path: testwork
       - name: output the build artifacts
         run: ls -R
       - name: Deploy code
