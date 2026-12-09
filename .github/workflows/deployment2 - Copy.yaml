@@ -47,6 +47,7 @@ jobs:
         uses: actions/cache@v3
         with:
           #define the path to cache (from github runner's home directory)
+          #if the cach define it will restore the cache and if not it will create a new one
           path: ~/.npm
           #using package-lock.json to generate a hash for the cache key, so that if the dependencies change, the cache will be invalidated and a new one will be created
           key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
