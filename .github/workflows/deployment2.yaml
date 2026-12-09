@@ -67,7 +67,10 @@ jobs:
       - name: output the build artifacts
         run: ls -R
       - name: Output JS filenames
-      # useing need to access the output of the build job and print it to the console
-        run: echo "JS filenames: ${{ needs.build.outputs.js-filenames }}"
+        # Use needs to access the output of the build job.
+        env:
+          JS_FILENAMES: ${{ needs.build.outputs.js-filenames }}
+        run: |
+          echo "JS filenames: $JS_FILENAMES"
       - name: Deploy code
         run: echo "Deploying..."
