@@ -47,5 +47,13 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - name: Get build artifacts
+        #download the build artifacts from the previous job
+        uses: actions/download-artifact@v4
+        #we need provide the name of the artifact we want to download & need match the name we used in the upload-artifact step
+        with:
+          name: build-artifacts
+      - name: output the build artifacts
+        run: ls -R
       - name: Deploy code
         run: echo "Deploying..."
